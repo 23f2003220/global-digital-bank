@@ -19,8 +19,7 @@ class AccountRulesEngine:
         #   Return 0.0 for None/empty or unknown types (hint: dict.get() with a default).
         if not account_type:
             return 0.0
-        t = account_type.strip().upper()
-        return cls._RULES.get(t, {}).get("min_balance", 0.0)
+        return cls._RULES.get(account_type.strip().upper(), {}).get("min_balance", 0.0)
 
     @classmethod
     def get_interest_rate(cls, account_type: str) -> float:
