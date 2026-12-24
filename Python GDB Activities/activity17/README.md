@@ -121,3 +121,42 @@ OK
 3. `pickle` can load arbitrary Python objects. Why should you never `pickle.load()` a file you did not create yourself?
 4. `save_to_file()` rewrites the whole list every time. When would that become a problem, and what could you do instead?
 5. How could you use the stored commands to *replay* or *undo* operations?
+
+'''
+The objective is to represent each money movement as an independent executable object.
+
+we create a command object:
+command=DepositCommand(account,5000)
+command.execute()
+transaction=command.get_transaction()
+
+--> Responsible for executing the operation and retaining its resulting transaction.
+
+The transaction log is responsible for storing the resulting transaction records.
+
+without command pattern :
+Main Program
+    --deposit()
+    -- withdraw()
+    --tranfer()
+    
+with command pattern:
+main program
+    --DepositCommand
+    --WithdrawCommand
+    --TransferCommand
+
+  |
+  |
+  |
+  v
+Execute operation
+  |
+  |
+  |
+  v
+Transaction Record
+
+The main program can interact with a common command interface, without need to know the internal implementaion of each operation
+
+'''
