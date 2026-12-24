@@ -27,5 +27,18 @@ class TransferService:
         #   8. Update total: from_acc.update_daily_transfer_total(amount).
         # ============================================================
         # TODO: validate, debit the sender, credit the receiver, and record against daily limit
-        raise NotImplementedError("TODO: Step 1 - implement transfer method")
-
+        if from_acc is None or to_acc is None:
+            raise AccountException("Source and destination accounts are required")
+        if not from_acc.is_active() or not to_acc.is_active():
+            raise InactiveAccountException("Both accounts must be active to transfer funds")
+        if not from_acc.verify_pin(pin):
+            raise InvalidPinException("Incorrect PIN")
+        if not from_acc.can_withdraw(amount):
+            raise InsufficientBalanceException(f"Insufficient balance for transfer of Rs. {amount}")
+        if hasattr(from_acc,"reset_daily_transfer_if_needed") and not from_acc.can_transfer(amount):
+            remaining = from_acc.get_remaining_daily_transfer_limit() if hasattr(from_acc,"get_remaining_daily_transfer_limit") else 0
+            raise AccountException(f"Daily transfer limit exceeded. Remaining today: Rs. {remaining}")
+        from_acc.withdraw(amount, pin)
+        to_acc.deposit(amount)
+        if hasattr(from_acc,"update_daily_transfer_total"):
+            from_acc.update_daily_transfer_total(amount)

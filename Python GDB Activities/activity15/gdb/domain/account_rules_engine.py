@@ -74,7 +74,12 @@ class AccountRulesEngine:
         #   4. Return self._rules.get(<normalised type>, {}).get(<key>, 0.0) so unknown types give 0.0.
         # ============================================================
         # TODO: look up the daily transfer limit for this account type and tenure tier
-        raise NotImplementedError("TODO: Step 8 - implement get_daily_transfer_limit")
+        t=account_type.upper().replace(" ", "").replace("_","")
+        tier=self.get_tier(tenure_years)
+        key=f"limit_{tier.lower()}"
+        return self._rules.get(t,{}).get(key,0.0)
+    
+
 
     def getDailyTransferLimit(self, account_type: str, tenure_years: int) -> float:
         return self.get_daily_transfer_limit(account_type, tenure_years)

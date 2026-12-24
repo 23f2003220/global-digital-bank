@@ -100,7 +100,8 @@ class Account(IAccount):
         # HINT: The limit depends on account type and tenure tier, e.g. a NEW Savings account gets Rs. 50,000.
         # ============================================================
         # TODO: return the daily transfer limit from the rules engine
-        raise NotImplementedError("TODO: Step 3 - implement get_daily_transfer_limit")
+        return AccountRulesEngine.get_instance().get_daily_transfer_limit(self.get_account_type(), self.get_tenure_years())
+    
 
     def get_remaining_daily_transfer_limit(self) -> float:
         # ============================================================
@@ -113,7 +114,8 @@ class Account(IAccount):
         # HINT: max(0.0, ...) keeps the result from going negative.
         # ============================================================
         # TODO: return how much can still be transferred today
-        raise NotImplementedError("TODO: Step 4 - implement get_remaining_daily_transfer_limit")
+        self.reset_daily_transfer_if_needed()
+        return max(0.0, self.get_daily_transfer_limit() - self._daily_transfer_total)
 
     def can_transfer(self, amount: float) -> bool:
         # ============================================================
@@ -125,8 +127,8 @@ class Account(IAccount):
         #
         # HINT: A limit of 0 (Fixed Deposit) must block every transfer.
         # ============================================================
-        # TODO: return whether this amount fits within today's limit
-        raise NotImplementedError("TODO: Step 5 - implement can_transfer")
+        self.reset_daily_transfer_if_needed()
+        return self._daily_transfer_total + amount <= self.get_daily_transfer_limit()
 
     def update_daily_transfer_total(self, amount: float) -> None:
         # ============================================================
@@ -138,7 +140,9 @@ class Account(IAccount):
         #   3. Set self._last_transfer_date to datetime.now().
         # ============================================================
         # TODO: add the amount to today's running total
-        raise NotImplementedError("TODO: Step 6 - implement update_daily_transfer_total")
+        self.reset_daily_transfer_if_needed()
+        self._daily_transfer_total+=amount
+        self._last_transfer_date=datetime.now()
 
     def reset_daily_transfer_if_needed(self) -> None:
         # ============================================================
@@ -151,7 +155,9 @@ class Account(IAccount):
         # HINT: Compare dates, not date-times -- two transfers an hour apart are still on the same day.
         # ============================================================
         # TODO: reset the daily total when the calendar day has changed
-        raise NotImplementedError("TODO: Step 7 - implement reset_daily_transfer_if_needed")
+        if self._last_transfer_date is None or self._last_transfer_date.date()!=date.today():
+            self._daily_transfer_total=0.0
+            self._last_transfer_date=datetime.now()
 
     def get_daily_transfer_total(self) -> float:
         return self._daily_transfer_total

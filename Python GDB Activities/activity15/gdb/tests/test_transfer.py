@@ -20,7 +20,11 @@ class TestTransfer(unittest.TestCase):
         # HINT: The last factory argument is tenure in years -- 0 puts both accounts in the NEW tier.
         # ============================================================
         # TODO: create the TransferService and the two accounts used by every test
-        raise NotImplementedError("TODO: Step 9 - create the service and test accounts")
+        self.svc=TransferService()
+        self.acc1=AccountFactory.create_account("SAVINGS",1001,"Rajesh Sharma",30,100000.0,0)
+        self.acc2=AccountFactory.create_account("SAVINGS",1002,"Priya Patel",28,20000.0,0)
+        self.acc1.set_pin(1234)
+        self.acc2.set_pin(5678)
 
     def test_successful_transfer(self):
         # ============================================================
@@ -31,7 +35,9 @@ class TestTransfer(unittest.TestCase):
         #   2. Assert acc1's balance is now 95000.0 and acc2's balance is 25000.0.
         # ============================================================
         # TODO: transfer Rs. 5,000 and assert both balances
-        raise NotImplementedError("TODO: Step 10 - test a successful transfer")
+        self.svc.transfer(self.acc1,self.acc2,5000.0,1234)
+        self.assertEqual(self.acc1.get_balance(),95000.0)
+        self.assertEqual(self.acc2.get_balance(),25000.0)
 
     def test_insufficient_balance(self):
         # ============================================================
@@ -44,7 +50,8 @@ class TestTransfer(unittest.TestCase):
         # HINT: A Savings account must keep its minimum balance, so acc1 cannot send almost all of its Rs. 1,00,000.
         # ============================================================
         # TODO: assert that an over-large transfer raises InsufficientBalanceException
-        raise NotImplementedError("TODO: Step 11 - test the insufficient balance rule")
+        with self.assertRaises(InsufficientBalanceException):
+            self.svc.transfer(self.acc1,self.acc2,95000.0,1234)
 
     def test_daily_transfer_limit_breach(self):
         # ============================================================
@@ -58,8 +65,13 @@ class TestTransfer(unittest.TestCase):
         #       40,000 already used + 20,000 would cross that limit.
         # ============================================================
         # TODO: transfer until the daily limit is breached and assert the AccountException
-        raise NotImplementedError("TODO: Step 12 - test the daily limit breach")
+        self.svc.transfer(self.acc1,self.acc2,20000.0,1234)
+        self.svc.transfer(self.acc1,self.acc2,20000.0,1234)
+        with self.assertRaises(AccountException):
+            self.svc.transfer(self.acc1,self.acc2,20000.0,1234)
 
+
+        
     def test_remaining_limit(self):
         # ============================================================
         # 📝 STEP 13: Remaining Limit
@@ -72,7 +84,9 @@ class TestTransfer(unittest.TestCase):
         # HINT: Used today + remaining always adds up to the daily limit.
         # ============================================================
         # TODO: assert the used total and the remaining daily limit
-        raise NotImplementedError("TODO: Step 13 - test the remaining daily limit")
-
+        self.svc.transfer(self.acc1,self.acc2,10000.0,1234)
+        self.assertEqual(self.acc1.get_daily_transfer_total(),10000.0)
+        self.assertEqual(self.acc1.get_remaining_daily_transfer_limit(),40000.0)
+        
 if __name__ == "__main__":
     unittest.main()
