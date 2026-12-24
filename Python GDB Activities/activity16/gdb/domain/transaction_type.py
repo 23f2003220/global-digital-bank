@@ -14,4 +14,8 @@ from enum import Enum
 # ============================================================
 class TransactionType(Enum):
     # TODO: define transaction types
-    pass
+    DEPOSIT="DEPOSIT"
+    WITHDRAW="WITHDRAW"
+    TRANSFER_IN="TRANSFER_IN"
+    TRANSFER_OUT="TRANSFER_OUT"
+    TRANSFER="TRANSFER"

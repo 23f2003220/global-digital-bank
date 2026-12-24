@@ -154,7 +154,15 @@ class Account(IAccount):
     # ============================================================
     # TODO: perform deposit and return Transaction record
     def deposit_with_transaction(self, amount: float) -> Optional[Transaction]:
-        return None
+        self.deposit(amount)
+        return self.build_transaction(
+            TransactionType.DEPOSIT,
+            amount,
+            self._account_number,
+            self._account_number,
+            f"Deposit of Rs. {amount:,.2f}",
+        )
+    
 
     # ============================================================
     # 📝 STEP 8: Add withdraw_with_transaction
@@ -165,5 +173,12 @@ class Account(IAccount):
     # ============================================================
     # TODO: perform withdraw and return Transaction record
     def withdraw_with_transaction(self, amount: float, pin: int) -> Optional[Transaction]:
-        return None
+        self.withdraw(amount,pin)
+        return self.build_transaction(
+            TransactionType.WITHDRAW,
+            amount,
+            self._account_number,
+            self._account_number,
+            f"Withdrawal of Rs. {amount:,.2f}",
+        )
 

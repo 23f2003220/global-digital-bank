@@ -15,7 +15,10 @@ class TestTransactionModel(unittest.TestCase):
         #   2. Set PIN 1234 on the account with set_pin().
         # ============================================================
         # TODO: create the Savings account used by every test and set its PIN
-        raise NotImplementedError("TODO: Step 9 - create the test account")
+        self.acc = AccountFactory.create_account(
+            "SAVINGS", 1001, "Rajesh Sharma", 30, 50000.0, 3
+        )
+        self.acc.set_pin(1234)
 
     def test_deposit_with_transaction(self):
         # ============================================================
@@ -28,8 +31,12 @@ class TestTransactionModel(unittest.TestCase):
         #      balance after is 55000.0 and status is "SUCCESS".
         # ============================================================
         # TODO: deposit with a transaction and assert every field of the returned record
-        raise NotImplementedError("TODO: Step 10 - test deposit_with_transaction")
-
+        txn = self.acc.deposit_with_transaction(5000.0)
+        self.assertIsNotNone(txn)
+        self.assertEqual(txn.get_type(), TransactionType.DEPOSIT)
+        self.assertEqual(txn.get_amount(), 5000.0)
+        self.assertEqual(txn.get_balance_after(), 55000.0)
+        self.assertEqual(txn.get_status(), "SUCCESS")
     def test_withdraw_with_transaction(self):
         # ============================================================
         # 📝 STEP 11: Withdraw With Transaction
@@ -40,7 +47,11 @@ class TestTransactionModel(unittest.TestCase):
         #   3. Assert its type is TransactionType.WITHDRAW, amount is 10000.0 and balance after is 40000.0.
         # ============================================================
         # TODO: withdraw with a transaction and assert the returned record
-        raise NotImplementedError("TODO: Step 11 - test withdraw_with_transaction")
+        txn = self.acc.withdraw_with_transaction(10000.0, 1234)
+        self.assertIsNotNone(txn)
+        self.assertEqual(txn.get_type(), TransactionType.WITHDRAW)
+        self.assertEqual(txn.get_amount(), 10000.0)
+        self.assertEqual(txn.get_balance_after(), 40000.0)
 
     def test_receipt_formatting(self):
         # ============================================================
@@ -53,7 +64,14 @@ class TestTransactionModel(unittest.TestCase):
         # HINT: Use self.assertIn(expected_text, receipt).
         # ============================================================
         # TODO: assert the receipt text format
-        raise NotImplementedError("TODO: Step 12 - test the receipt format")
+        txn = self.acc.deposit_with_transaction(1000.0)
+        receipt = txn.get_receipt()
+        self.assertIn("TXN ID:", receipt)
+        self.assertIn("DEPOSIT", receipt)
+        self.assertIn("Rs. 1,000.00", receipt)
+
+
+
 
 if __name__ == "__main__":
     unittest.main()
