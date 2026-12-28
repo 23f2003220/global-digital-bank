@@ -29,7 +29,7 @@ class DatabaseLogDestination(LogDestination):
 
     def read_all(self) -> List[Transaction]:
         # TODO: return all transactions stored in the database
-        self._db.query_all()
+        return self._db.query_all()
 
     def get_destination_name(self) -> str:
         # TODO: return "Database"

@@ -32,7 +32,7 @@ class FileLogDestination(LogDestination):
 
     def read_all(self) -> List[Transaction]:
         # TODO: read and return transactions from file
-        if os.pat.exists(self._filename):
+        if os.path.exists(self._filename):
             try:
                 with open(self._filename,"rb") as f:
                     return pickle.load(f)
@@ -45,7 +45,7 @@ class FileLogDestination(LogDestination):
 
     def clear(self) -> None:
         # TODO: delete the log file if it exists
-        if os.pat.exists(self._filename):
+        if os.path.exists(self._filename):
             try:
                 os.remove(self._filename)
             except OSError:

@@ -19,7 +19,8 @@ class TestBridgeLogging(unittest.TestCase):
         #   2. Set PIN 1234 on the account.
         # ============================================================
         # TODO: create the account used by every test
-        raise NotImplementedError("TODO: Step 5 - create the test account")
+        self.acc= AccountFactory.create_account("SAVINGS", 1001, "Rajesh", 30, 50000.0)
+        self.acc.set_pin=1234
 
     def test_memory_logging(self):
         # ============================================================
@@ -32,7 +33,13 @@ class TestBridgeLogging(unittest.TestCase):
         #   4. Assert logger.get_destination().get_destination_name() == "In-Memory".
         # ============================================================
         # TODO: log a deposit to the in-memory destination and assert the result
-        raise NotImplementedError("TODO: Step 6 - test memory logging")
+        dest=MemoryLogDestination()
+        logger= TransactionLogger(dest)
+        cmd = DepositCommand(self.acc, 5000.0)
+        cmd.execute()
+        logger.log(cmd.get_transaction())
+        self.assertEqual(len(logger.get_transactions()),1)
+        self.assertEqual(logger.get_destination().get_destination_name(), "In-Memory")
 
     def test_database_logging(self):
         # ============================================================
@@ -44,8 +51,15 @@ class TestBridgeLogging(unittest.TestCase):
         #   3. Assert the logger returns exactly 1 transaction and the destination name is "Database".
         # ============================================================
         # TODO: log a deposit to the database destination and assert the result
-        raise NotImplementedError("TODO: Step 7 - test database logging")
-
+        db = SimulatedDatabase()
+        dest= DatabaseLogDestination(db)
+        logger= TransactionLogger(dest)
+        cmd = DepositCommand(self.acc, 2000.0)
+        cmd.execute()
+        logger.log(cmd.get_transaction())
+        self.assertEqual(len(logger.get_transactions()),1)
+        self.assertEqual(logger.get_destination().get_destination_name(), "Database")
+    
     def test_file_logging(self):
         # ============================================================
         # 📝 STEP 8: Log To A File
@@ -57,7 +71,14 @@ class TestBridgeLogging(unittest.TestCase):
         #   4. Call clear() on the destination so no test file is left behind.
         # ============================================================
         # TODO: log a deposit to the file destination, assert the result, then clean up
-        raise NotImplementedError("TODO: Step 8 - test file logging")
+        test_file = "bridge_test.log"
+        dest = FileLogDestination(test_file)
+        logger= TransactionLogger(dest)
+        cmd = DepositCommand(self.acc, 1000.0)
+        cmd.execute()
+        logger.log(cmd.get_transaction())
+        self.assertEqual(len(logger.get_transactions()),1)
+        dest.clear()
 
     def test_switch_destination(self):
         # ============================================================
@@ -70,7 +91,24 @@ class TestBridgeLogging(unittest.TestCase):
         #   4. Assert get_transactions() returns 0 records -- each backend keeps its own data.
         # ============================================================
         # TODO: switch the logger's backend and assert the data stays isolated
-        raise NotImplementedError("TODO: Step 9 - test switching destinations")
+        memory = MemoryLogDestination()
+        logger = TransactionLogger(memory)
+        cmd = DepositCommand(self.acc, 1000.0)
+        cmd.execute()
+        receipt = cmd.get_transaction()
+        logger.log(receipt)
+        self.assertEqual(logger.get_transactions(), [receipt])
+        
+        db = SimulatedDatabase()
+        dest = DatabaseLogDestination(db)
+        logger.set_destination(dest)
+        self.assertEqual(logger.get_destination().get_destination_name(), "Database")
+        self.assertEqual(len(logger.get_transactions()),0)
+        
+        logger.set_destination(memory)
+        self.assertEqual(len(logger.get_transactions()),1)
+        self.assertEqual(self.acc.get_balance(), 51000.0)
+
 
 if __name__ == "__main__":
     unittest.main()

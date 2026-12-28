@@ -18,17 +18,18 @@ class TransactionLogger:
     # ============================================================
     # TODO: store the destination
     def __init__(self, destination: LogDestination) -> None:
-        raise NotImplementedError("TODO: Step 4 - implement TransactionLogger constructor")
+        self._destination = destination
 
     # TODO: implement log, get_transactions, get_destination and set_destination
     def log(self, transaction: Transaction) -> None:
-        pass
+        if transaction is not None:
+            self._destination.write(transaction)
 
     def get_transactions(self) -> List[Transaction]:
-        return []
+        return self._destination.read_all()
 
     def get_destination(self) -> LogDestination:
-        raise NotImplementedError("TODO: Step 4 - implement get_destination")
-
+        return self._destination
+    
     def set_destination(self, destination: LogDestination) -> None:
-        raise NotImplementedError("TODO: Step 4 - implement set_destination")
+        self._destination = destination
