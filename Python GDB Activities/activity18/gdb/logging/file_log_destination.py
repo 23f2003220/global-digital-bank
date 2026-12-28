@@ -21,14 +21,23 @@ class FileLogDestination(LogDestination):
     # ============================================================
     # TODO: store the file name
     def __init__(self, filename: str = "transactions.log") -> None:
-        raise NotImplementedError("TODO: Step 2 - implement FileLogDestination constructor")
+        self._filename = filename
 
     def write(self, transaction: Transaction) -> None:
         # TODO: read existing, append transaction, write back
-        pass
+        txns = self.read_all()
+        txns.append(transaction)
+        with open(self._filename,"wb") as f:
+            return pickle.dump(txns, f)
 
     def read_all(self) -> List[Transaction]:
         # TODO: read and return transactions from file
+        if os.pat.exists(self._filename):
+            try:
+                with open(self._filename,"rb") as f:
+                    return pickle.load(f)
+            except Exception:
+                return []
         return []
 
     def get_destination_name(self) -> str:
@@ -36,4 +45,8 @@ class FileLogDestination(LogDestination):
 
     def clear(self) -> None:
         # TODO: delete the log file if it exists
-        pass
+        if os.pat.exists(self._filename):
+            try:
+                os.remove(self._filename)
+            except OSError:
+                pass

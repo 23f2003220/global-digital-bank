@@ -18,4 +18,18 @@ class LogDestination(ABC):
     """Implementor Interface in the Bridge Pattern for logging storage destinations."""
 
     # TODO: declare the three abstract methods listed in STEP 1
-    pass
+    @abstractmethod
+    def write(self, transaction: Transaction) -> None:
+        """Write a transaction to the log destination."""
+        pass
+
+    @abstractmethod
+    def read_all(self) -> List[Transaction]:
+        """Read all transactions from the log destination"""
+        pass
+
+    @abstractmethod
+    def get_destination_name(self) -> str:
+        """Get the name of the log destination"""
+        pass
+    

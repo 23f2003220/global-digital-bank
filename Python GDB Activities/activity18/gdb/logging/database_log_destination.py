@@ -21,16 +21,16 @@ class DatabaseLogDestination(LogDestination):
     # ============================================================
     # TODO: keep a reference to the database
     def __init__(self, db: SimulatedDatabase) -> None:
-        raise NotImplementedError("TODO: Step 3 - implement DatabaseLogDestination constructor")
+        self._db = db
 
     def write(self, transaction: Transaction) -> None:
         # TODO: insert the transaction into the database
-        raise NotImplementedError("TODO: Step 3 - implement write")
+        self._db.insert(transaction)
 
     def read_all(self) -> List[Transaction]:
         # TODO: return all transactions stored in the database
-        raise NotImplementedError("TODO: Step 3 - implement read_all")
+        self._db.query_all()
 
     def get_destination_name(self) -> str:
         # TODO: return "Database"
-        raise NotImplementedError("TODO: Step 3 - implement get_destination_name")
+        return "Database"
