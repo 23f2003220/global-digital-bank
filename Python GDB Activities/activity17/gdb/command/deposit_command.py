@@ -17,7 +17,11 @@ class DepositCommand(TransactionCommand):
     # ============================================================
     # TODO: store the account and amount, and start with no transaction
     def __init__(self, account: IAccount, amount: float) -> None:
-        raise NotImplementedError("TODO: Step 2 - implement DepositCommand constructor")
+        self._account = account
+        self._amount = float(amount)
+        self._transaction: Optional[Transaction] = None
+
+
 
     # ============================================================
     # 📝 STEP 3: Implement execute()
@@ -27,7 +31,7 @@ class DepositCommand(TransactionCommand):
     # ============================================================
     # TODO: execute deposit
     def execute(self) -> None:
-        pass
+        self._transaction = self._account.deposit_with_transaction(self._amount)
 
     # ============================================================
     # 📝 STEP 4: Implement get_transaction()
@@ -37,4 +41,8 @@ class DepositCommand(TransactionCommand):
     # ============================================================
     # TODO: return _transaction
     def get_transaction(self) -> Optional[Transaction]:
-        raise NotImplementedError("TODO: Step 4 - implement get_transaction")
+        return self._transaction
+
+    def getTransaction(self) -> Optional[Transaction]:
+        return self.get_transaction()
+        

@@ -21,7 +21,14 @@ class TestCommandLogging(unittest.TestCase):
         #   5. self.transfer_svc = TransferService()
         # ============================================================
         # TODO: create the transaction log, the two accounts and the transfer service
-        raise NotImplementedError("TODO: Step 15 - create the log, accounts and transfer service")
+        self.log_file = "test_transactions.log"
+        self.log = TransactionLog(self.log_file)
+        self.log.clear()
+        self.acc1 = AccountFactory.create_account("SAVINGS", 1001, "Rajesh", 30, 50000.0)
+        self.acc1.set_pin(1234)
+        self.acc2 = AccountFactory.create_account("CURRENT", 1002, "Priya", 28, 50000.0)
+        self.acc2.set_pin(5678)
+        self.transfer_svc = TransferService()
 
     def tearDown(self):
         # Provided: delete the test log file after every test.
@@ -37,7 +44,11 @@ class TestCommandLogging(unittest.TestCase):
         #   3. Log it with self.log.log_transaction(...) and assert the log now holds exactly 1 transaction.
         # ============================================================
         # TODO: execute a deposit command, log its transaction and assert the log size
-        raise NotImplementedError("TODO: Step 16 - test DepositCommand")
+        command = DepositCommand(self.acc1, 5000.0)
+        command.execute()
+        self.assertIsNotNone(command.get_transaction())
+        self.log.log_transaction(command.get_transaction())
+        self.assertEqual(len(self.log.get_transactions()), 1)
 
     def test_withdraw_command(self):
         # ============================================================
@@ -49,7 +60,11 @@ class TestCommandLogging(unittest.TestCase):
         #   3. Log it and assert the log now holds exactly 1 transaction.
         # ============================================================
         # TODO: execute a withdraw command, log its transaction and assert the log size
-        raise NotImplementedError("TODO: Step 17 - test WithdrawCommand")
+        command = WithdrawCommand(self.acc1, 10000.0, 1234)
+        command.execute()
+        self.assertIsNotNone(command.get_transaction())
+        self.log.log_transaction(command.get_transaction())
+        self.assertEqual(len(self.log.get_transactions()), 1)
 
     def test_transfer_command(self):
         # ============================================================
@@ -61,7 +76,11 @@ class TestCommandLogging(unittest.TestCase):
         #   3. Log it and assert the log now holds exactly 1 transaction.
         # ============================================================
         # TODO: execute a transfer command, log its transaction and assert the log size
-        raise NotImplementedError("TODO: Step 18 - test TransferCommand")
+        command = TransferCommand(self.transfer_svc, self.acc1, self.acc2, 5000.0, 1234)
+        command.execute()
+        self.assertIsNotNone(command.get_transaction())
+        self.log.log_transaction(command.get_transaction())
+        self.assertEqual(len(self.log.get_transactions()), 1)
 
     def test_file_persistence(self):
         # ============================================================
@@ -75,7 +94,13 @@ class TestCommandLogging(unittest.TestCase):
         # HINT: The new instance starts empty, so the record can only come from the file on disk.
         # ============================================================
         # TODO: prove the logged transaction survives in the file
-        raise NotImplementedError("TODO: Step 19 - test file persistence")
+        command = DepositCommand(self.acc1, 3000.0)
+        command.execute()
+        self.log.log_transaction(command.get_transaction())
+
+        new_log = TransactionLog(self.log_file)
+        loaded_transactions = new_log.load_from_file()
+        self.assertEqual(len(loaded_transactions), 1)
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,8 @@
 # gdb/command/transfer_command.py
 from typing import Optional
 from datetime import datetime
+
+from sqlalchemy import desc
 from gdb.domain.iaccount import IAccount
 from gdb.domain.transaction import Transaction
 from gdb.domain.transaction_type import TransactionType
@@ -21,8 +23,12 @@ class TransferCommand(TransactionCommand):
     # ============================================================
     # TODO: store the service, both accounts, amount and PIN, and start with no transaction
     def __init__(self, transfer_service: TransferService, from_account: IAccount, to_account: IAccount, amount: float, pin: int) -> None:
-        raise NotImplementedError("TODO: Step 8 - implement TransferCommand constructor")
-
+        self._transfer_service=transfer_service
+        self._from_account=from_account
+        self._to_account=to_account
+        self._amount=float(amount)
+        self._pin=int(pin)
+        self._transaction:Optional[Transaction] = None
     # ============================================================
     # 📝 STEP 9: Implement execute()
     #
@@ -32,8 +38,19 @@ class TransferCommand(TransactionCommand):
     # ============================================================
     # TODO: execute transfer
     def execute(self) -> None:
-        pass
-
+        self._transfer_service.transfer(self._from_account,self._to_account,self._amount,self._pin)
+        self._transaction=Transaction(
+            transaction_id=Transaction.generate_id(),
+            timestamp=datetime.now(),
+            account_number=self._from_account.get_account_number(),
+            transaction_type=TransactionType.TRANSFER_OUT,
+            amount=self._amount,
+            balance_after=self._from_account.get_balance(),
+            status="SUCCESS",
+            description=f"Transfer to #{self._to_account.get_account_number()}",
+            from_account=self._from_account.get_account_number(),
+            to_account=self._to_account.get_account_number()
+        )
     # ============================================================
     # 📝 STEP 10: Implement get_transaction()
     #
@@ -42,4 +59,6 @@ class TransferCommand(TransactionCommand):
     # ============================================================
     # TODO: return _transaction
     def get_transaction(self) -> Optional[Transaction]:
-        raise NotImplementedError("TODO: Step 10 - implement get_transaction")
+        return self._transaction
+    def getTransaction(self):
+        return self.get_transaction()

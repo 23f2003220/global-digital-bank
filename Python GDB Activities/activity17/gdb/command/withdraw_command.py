@@ -17,8 +17,10 @@ class WithdrawCommand(TransactionCommand):
     # ============================================================
     # TODO: store the account, amount and PIN, and start with no transaction
     def __init__(self, account: IAccount, amount: float, pin: int) -> None:
-        raise NotImplementedError("TODO: Step 5 - implement WithdrawCommand constructor")
-
+        self._account = account
+        self._amount = float(amount)
+        self._pin = int(pin)
+        self._transaction: Optional[Transaction] = None
     # ============================================================
     # 📝 STEP 6: Implement execute()
     #
@@ -27,7 +29,7 @@ class WithdrawCommand(TransactionCommand):
     # ============================================================
     # TODO: execute withdrawal
     def execute(self) -> None:
-        pass
+        self._transaction = self._account.withdraw_with_transaction(self._amount, self._pin)
 
     # ============================================================
     # 📝 STEP 7: Implement get_transaction()
@@ -37,4 +39,7 @@ class WithdrawCommand(TransactionCommand):
     # ============================================================
     # TODO: return _transaction
     def get_transaction(self) -> Optional[Transaction]:
-        raise NotImplementedError("TODO: Step 7 - implement get_transaction")
+        return self._transaction
+
+    def getTransaction(self):
+        return self.get_transaction()

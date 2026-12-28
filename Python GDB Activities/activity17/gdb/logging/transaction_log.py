@@ -16,24 +16,36 @@ class TransactionLog:
     # ============================================================
     # TODO: store the log file path and create the in-memory transaction list
     def __init__(self, log_file: str = "transactions.log") -> None:
-        raise NotImplementedError("TODO: Step 11 - implement TransactionLog constructor")
+        self._log_file=log_file
+        self._transactions:List[Transaction]=[]
 
     # ============================================================
     # 📝 STEP 12: Implement log_transaction(transaction)
     # ============================================================
     # TODO: append transaction and save to file
     def log_transaction(self, transaction: Transaction) -> None:
-        pass
+        self._transactions.append(transaction)
+        self.save_to_file()
 
     # ============================================================
     # 📝 STEP 13: Implement save_to_file() & load_from_file()
     # ============================================================
     # TODO: serialize and deserialize transactions
     def save_to_file(self) -> None:
-        pass
+        with open(self._log_file,"wb") as f:
+            pickle.dump(self._transactions,f)
 
     def load_from_file(self) -> List[Transaction]:
-        return []
+        if os.path.exists(self._log_file):
+            try:
+                with open(self._log_file,"rb") as f:
+                    self._transactions=pickle.load(f)
+            except (OSError, EOFError, pickle.UnpicklingError):
+                self._transactions=[]
+        else:
+            self._transactions=[]
+
+        return list(self._transactions)
 
     def get_transactions(self) -> List[Transaction]:
         return self._transactions
@@ -47,4 +59,9 @@ class TransactionLog:
     # ============================================================
     # TODO: forget every transaction and delete the log file
     def clear(self) -> None:
-        raise NotImplementedError("TODO: Step 14 - implement clear")
+        self._transactions.clear()
+        if os.path.exists(self._log_file):
+            try:
+                os.remove(self._log_file)
+            except OSError:
+                pass
