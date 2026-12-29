@@ -141,9 +141,7 @@ class SqliteAccountRepository(AccountRepository):
                 (account_number,),
             )
             conn.commit()
-        except Exception:
-            conn.rollback()
-            raise
+        
         finally:
             conn.close()
 
