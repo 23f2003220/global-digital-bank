@@ -13,6 +13,7 @@ class SchemaInitializer:
                             account_holder_name TEXT NOT NULL,
                             age INTEGER NOT NULL,
                             balance REAL NOT NULL,
+                            account_type TEXT NOT NULL,
                             status TEXT NOT NULL,
                             pin INTEGER NOT NULL,
                             opening_date TEXT NOT NULL,
