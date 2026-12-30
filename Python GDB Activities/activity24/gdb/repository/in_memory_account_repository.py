@@ -1,5 +1,4 @@
 # gdb/repository/in_memory_account_repository.py
-'''
 from typing import List, Optional, Dict
 import threading
 from gdb.domain.iaccount import IAccount
@@ -112,9 +111,6 @@ class InMemoryAccountRepository(AccountRepository):
             num = self._next_account_number
             self._next_account_number += 1
             return num
-
-'''
-
 
 import threading
 from datetime import datetime

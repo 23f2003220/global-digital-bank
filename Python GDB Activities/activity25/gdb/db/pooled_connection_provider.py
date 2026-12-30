@@ -1,0 +1,36 @@
+import sqlite3
+import queue
+from gdb.db.connection_provider import ConnectionProvider
+
+class PooledConnectionProvider(ConnectionProvider):
+    def __init__(self, db_path: str = "gdb_bank.db", pool_size: int = 10):
+        # 📝 STEP 1: Pre-allocate connections in queue.Queue(maxsize=pool_size)
+        self.db_path = db_path
+        self.pool_size = pool_size
+        self._pool = queue.Queue(maxsize=pool_size)
+        self._closed = False
+        for _ in range(pool_size):
+            conn = sqlite3.connect(db_path, check_same_thread=False, timeout=30.0)
+            conn.row_factory = sqlite3.Row
+            self._pool.put(conn)
+
+    def get_connection(self) -> sqlite3.Connection:
+        # 📝 STEP 2: Borrow connection from pool
+        if self._closed:
+            raise RuntimeError("Connection pool is closed")
+        return self._pool.get(timeout=30.0)
+
+    def release_connection(self, conn: sqlite3.Connection) -> None:
+        # 📝 STEP 3: Return connection back to pool
+        if self._closed:
+            conn.close()
+            return
+        self._pool.put(conn)
+
+    def close(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
+        while not self._pool.empty():
+            conn = self._pool.get_nowait()
+            conn.close()
