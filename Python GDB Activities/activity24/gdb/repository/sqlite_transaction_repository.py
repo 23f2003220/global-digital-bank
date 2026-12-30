@@ -5,7 +5,7 @@ from typing import List
 from gdb.domain.transaction import Transaction
 from gdb.domain.transaction_type import TransactionType
 from gdb.db.connection_provider import ConnectionProvider
-from gdb.exceptions.insufficient_balance_exception import InsufficientBalanceException
+from gdb.exceptions.account_exception import AccountException
 from gdb.repository.transaction_repository import TransactionRepository
 
 class SqliteTransactionRepository(TransactionRepository):
@@ -121,32 +121,33 @@ class SqliteTransactionRepository(TransactionRepository):
             )
             source_row = cursor.fetchone()
             if source_row is None:
-                raise sqlite3.IntegrityError(
-                    f"Source account not found: {from_account_number}"
+                raise AccountException(
+                    f"Source Account Not Found: {from_account_number}"
                 )
             source_balance = source_row["balance"]
             if source_balance < amount:
-                raise InsufficientBalanceException(
-                    f"Insufficient balance for transfer of Rs. {amount}"
+                raise AccountException(
+                    f"Insufficient Balance in source account {from_account_number}"
+                )
+
+            cursor.execute(
+                "SELECT balance FROM accounts WHERE account_number = ?",
+                (to_account_number,),
+            )
+            destination_row = cursor.fetchone()
+            if destination_row is None:
+                raise AccountException(
+                    f"Destination Account Not Found: {to_account_number}"
                 )
 
             cursor.execute(
                 "UPDATE accounts SET balance = balance - ? WHERE account_number = ?",
                 (amount, from_account_number),
             )
-            if cursor.rowcount != 1:
-                raise sqlite3.IntegrityError(
-                    f"Source account not found: {from_account_number}"
-                )
-
             cursor.execute(
                 "UPDATE accounts SET balance = balance + ? WHERE account_number = ?",
                 (amount, to_account_number),
             )
-            if cursor.rowcount != 1:
-                raise sqlite3.IntegrityError(
-                    f"Destination account not found: {to_account_number}"
-                )
 
             cursor.execute("""
                 INSERT INTO transactions (
