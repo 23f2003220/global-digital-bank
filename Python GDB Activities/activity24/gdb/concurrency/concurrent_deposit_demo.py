@@ -19,6 +19,7 @@ class ConcurrentDepositDemo:
             t.start()
 
         start_event.set()
+        
         for t in threads_list:
             t.join()
 

@@ -130,3 +130,9 @@ python gdb/tests/test_file_repository.py
 rm -rf test_data/
 ```
 Verify success by confirming all 4 tests pass as described in Section 7.
+
+"""
+Event: When can the threads start working?
+Join:
+Lock:
+"""

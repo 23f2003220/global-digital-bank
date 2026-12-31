@@ -14,16 +14,21 @@ class CsvMapper:
         # 📝 STEP 2: Serialize account to CSV
         if account is None:
             return ""
-        acc_no = account.get_account_number()
-        name = account.get_account_holder_name()
-        age = 30
-        pin = 1234 if account.has_pin() else 0
-        status = "Active" if account.is_active() else "Inactive"
-        balance = account.get_balance()
-        opening =account.get_opening_date()
-        type = account.get_account_type()
-
-        return f"{acc_no},{name}, {age}, {pin}, {balance},{status},{opening},{type},0.0,0.0"
+        row = [
+            account.get_account_number(),
+            account.get_account_holder_name(),
+            getattr(account, "_age", 18),
+            account.get_balance(),
+            account.get_account_type(),
+            "Active" if account.is_active() else "Inactive",
+            getattr(account, "_pin", 0) or 0,
+            account.get_opening_date(),
+            0.0,
+            0.0,
+        ]
+        output = io.StringIO()
+        csv.writer(output, lineterminator="").writerow(row)
+        return output.getvalue()
 
     @staticmethod
     def from_csv_account(line: str) -> Optional[IAccount]:
@@ -31,7 +36,7 @@ class CsvMapper:
         if not line:
             return None
 
-        parts = [p.strip() for p in line.split(",")]
+        parts = next(csv.reader([line]))
 
         acc_no = int(parts[0])
         name = parts[1]
@@ -41,17 +46,14 @@ class CsvMapper:
         status = parts[5]
         pin = int(parts[6])
 
-        acc= AccountFactory.create_account(acc_type,acc_no,name,max(18,age),balance,status,pin)
-        try:
+        acc = AccountFactory.create_account(acc_type, acc_no, name, max(18, age), balance)
+        if pin:
             acc.set_pin(pin)
-        except Exception as e:
-            print(f"Error {e}")
+        if parts[7]:
+            setattr(acc, "_opening_date", parts[7])
 
         if status.lower() in ("inactive", "closed"):
-            try:
-                acc.close_account()
-            except Exception as e:
-                print(f"Error e")
+            acc.close_account()
         return acc
 
     @staticmethod
@@ -72,7 +74,10 @@ class CsvMapper:
         description = txn.get_description()
         from_acc = "" if from_acc is None else from_acc
         to_acc = "" if to_acc is None else to_acc
-        return f"{t_id},{time},{ac_no},{type},{amount},{balance_after},{status},{from_acc},{to_acc},{description}"
+        row = [t_id, time, ac_no, type, amount, balance_after, status, from_acc, to_acc, description]
+        output = io.StringIO()
+        csv.writer(output, lineterminator="").writerow(row)
+        return output.getvalue()
     
     @staticmethod
     def from_csv_transaction(line: str) -> Optional[Transaction]:
@@ -80,7 +85,7 @@ class CsvMapper:
         if not line:
             return None
 
-        parts = [p.strip() for p in line.split(",", 9)]
+        parts = next(csv.reader([line]))
 
         t_id = int(parts[0])
         time = datetime.fromisoformat(parts[1])
@@ -93,21 +98,18 @@ class CsvMapper:
         to_acc = int(parts[8]) if parts[8] else None
         description = parts[9]
 
-        try:
-            txn = Transaction(
-                t_id,
-                time,
-                ac_no,
-                type,
-                amount,
-                balance,
-                status,
-                description,
-                from_acc,
-                to_acc,
-            )
-        except Exception as e:
-            print(f"Error {e}")
-            return None
-        return txn
+        return Transaction(
+            t_id,
+            time,
+            ac_no,
+            type,
+            amount,
+            balance,
+            status,
+            description,
+            from_acc,
+            to_acc,
+        )
         
+import csv
+import io
