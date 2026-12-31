@@ -41,6 +41,18 @@ def main():
     except Exception as e:
         print(f"  [!]  Error in Test 1: {e}")
 
+        '''
+        service - lockedaccountservice
+        
+        threads creating 10
+        start and joinn each thread
+            then keep the final balance
+                if not 110000 raise the exception
+
+        we r checking is it performing the b
+        
+        '''
+
     # TEST 2: Deadlock-Free Bidirectional Transfers
     print("\n[TEST 2] Deadlock-Free Bidirectional Transfers:")
     try:
@@ -74,6 +86,20 @@ def main():
             passed_tests += 1
     except Exception as e:
         print(f"  [!]  Error in Test 2: {e}")
+
+        """
+        deadlock free biderctional transfers
+
+        create 2 accs get accnumber
+            initiate transfer from 1 to 2 anf 2 to 1
+                we r proving not to have deadlocks
+
+        
+        
+        
+        
+        
+        """
 
     # TEST 3: Atomic Sequence Counter
     print("\n[TEST 3] Lock-Free Atomic Sequence Counter:")
@@ -110,6 +136,21 @@ def main():
     print("=" * 60)
     if passed_tests != total_tests:
         sys.exit(1)
+
+
+    """
+        atomic service
+        ids 
+        lock
+
+        threads 10
+        start and join
+            10*100 != 1000
+                print the lenght of the ids
+                    else concurrency ids
+        
+        
+    """
 
 if __name__ == "__main__":
     main()

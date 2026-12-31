@@ -32,7 +32,8 @@ class InMemoryAccountRepository(AccountRepository):
     # ============================================================
     def save(self, account: IAccount) -> None:
         # TODO: Save account into storage under lock
-        pass
+        with self._lock:
+            self._storage[account.get_account_number()] = account
 
     # ============================================================
     # 📝 STEP 3: Implement find_by_id(account_number)
@@ -43,7 +44,8 @@ class InMemoryAccountRepository(AccountRepository):
     # ============================================================
     def find_by_id(self, account_number: int) -> Optional[IAccount]:
         # TODO: Retrieve and return account by account_number
-        return None
+        with self._lock:
+            return self._storage.get(account_number)
 
     # ============================================================
     # 📝 STEP 4: Implement find_all()
@@ -54,7 +56,8 @@ class InMemoryAccountRepository(AccountRepository):
     # ============================================================
     def find_all(self) -> List[IAccount]:
         # TODO: Return list of all stored accounts
-        return []
+        with self._lock:
+            return list(self._storage.values())
 
     # ============================================================
     # 📝 STEP 5: Implement update(account)
@@ -65,7 +68,9 @@ class InMemoryAccountRepository(AccountRepository):
     # ============================================================
     def update(self, account: IAccount) -> None:
         # TODO: Update existing account entry under lock
-        pass
+        with self._lock:
+            if account.get_account_number() in self._storage:
+                self._storage[account.get_account_number()] = account
 
     # ============================================================
     # 📝 STEP 6: Implement delete(account_number)
@@ -76,7 +81,8 @@ class InMemoryAccountRepository(AccountRepository):
     # ============================================================
     def delete(self, account_number: int) -> None:
         # TODO: Delete account by account_number
-        pass
+        with self._lock:
+            self._storage.pop(account_number, None)
 
     # ============================================================
     # 📝 STEP 7: Implement exists(account_number)
@@ -87,7 +93,8 @@ class InMemoryAccountRepository(AccountRepository):
     # ============================================================
     def exists(self, account_number: int) -> bool:
         # TODO: Check existence of account_number
-        return False
+        with self._lock:
+            return account_number in self._storage
 
     # ============================================================
     # 📝 STEP 8: Implement next_account_number()
@@ -98,4 +105,7 @@ class InMemoryAccountRepository(AccountRepository):
     # ============================================================
     def next_account_number(self) -> int:
         # TODO: Generate and return next unique account number
-        return 1001
+        with self._lock:
+            account_number = self._next_id
+            self._next_id += 1
+            return account_number

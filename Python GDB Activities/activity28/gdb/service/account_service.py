@@ -67,7 +67,7 @@ class AccountService:
             raise AccountException(f"Source account not found: {from_account_number}")
         if to_account is None:
             raise AccountException(f"Destination account not found: {to_account_number}")
-        cmd = TransferCommand(from_account, to_account, amount, pin)
+        cmd = TransferCommand(self._transfer_service, from_account, to_account, amount, pin)
         cmd.execute()
         if self._account_repository is not None:
             self._account_repository.update(from_account)
